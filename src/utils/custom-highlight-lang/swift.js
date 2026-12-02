@@ -13,6 +13,17 @@ import swift from 'highlight.js/lib/languages/swift';
 export default function swiftOverride(hljs) {
   const language = swift(hljs);
 
+  // Member guards must match whole keywords or built-ins. Consuming only ".as"
+  // from ".asset" would leave "set" to be highlighted as a separate keyword.
+  language.contains
+    .filter(({ match, relevance }) => (
+      relevance === 0 && typeof match === 'string' && match.startsWith('\\.')
+    ))
+    .forEach((mode) => {
+      // The grammar shares these modes with nested expressions and interpolation.
+      Object.assign(mode, { match: hljs.regex.concat(mode.match, /\b/) });
+    });
+
   const isClassMode = ({ beginKeywords = '' }) => beginKeywords
     .split(' ')
     .includes('class');

@@ -202,6 +202,29 @@ describe("syntax-highlight", () => {
     `);
   });
 
+  it.each([".asset", ".asynclet", ".printset"])(
+    "does not highlight a keyword suffix in the Swift member %s",
+    async (member) => {
+      const { highlightedCode } = await prepare([member], "swift");
+      expect(highlightedCode).toBe(member);
+    }
+  );
+
+  it("keeps Swift keyword highlighting after member names", async () => {
+    const { highlightedCode } = await prepare([
+      'let icon = .asset(Image("ic_heart"))',
+      'var value: Int { get { 1 } set {} }',
+      'Self.self; Self.Type; Foo.init()',
+      '"\\(.asset)"',
+    ], "swift");
+    expect(highlightedCode).toMatchInlineSnapshot(`
+      <span class="syntax-keyword">let</span> icon <span class="syntax-operator">=</span> .asset(<span class="syntax-type">Image</span>(<span class="syntax-string">"ic_heart"</span>))
+      <span class="syntax-keyword">var</span> value: <span class="syntax-type">Int</span> { <span class="syntax-keyword">get</span> { <span class="syntax-number">1</span> } <span class="syntax-keyword">set</span> {} }
+      <span class="syntax-keyword">Self</span>.<span class="syntax-keyword">self</span>; <span class="syntax-keyword">Self</span>.<span class="syntax-keyword">Type</span>; <span class="syntax-type">Foo</span>.<span class="syntax-keyword">init</span>()
+      <span class="syntax-string">"<span class="syntax-subst">\\(.asset)</span>"</span>
+    `);
+  });
+
   it('tokenizes docc "documentation markup" for markdown language', async () => {
     const content = [
       "# h1",
